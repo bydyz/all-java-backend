@@ -21,6 +21,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.MatrixVariable;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -66,6 +67,7 @@ import lombok.Data;
  */
 @RestController
 @RequestMapping("/api/get-collect")
+@CrossOrigin(origins = "*") // 类级 CORS 示例（来自 AllInOne）
 public class GetMappingCollect {
 
     /** ① @RequestParam：最常用，从查询字符串取值，支持 required / defaultValue / Optional */

@@ -22,6 +22,7 @@ import jakarta.servlet.http.HttpSession;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.util.MultiValueMap;
@@ -37,6 +38,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.multipart.MultipartFile;
@@ -89,6 +91,8 @@ import lombok.Data;
  * 29. @RequestAttribute 请求域属性（由 Filter 写入） POST /request-attr
  * 30. 路径变量 + 参数 + 请求头 + 请求体 混合         POST /mixed/100
  * 31. 同一路径按 Content-Type 分流                  POST /content（JSON 或 form）
+ * 32. @ResponseStatus(CREATED) 创建资源返回 201      POST /created
+ * 33. @PathVariable + @RequestPart 文件上传          POST /{id}/avatar
  * </pre>
  *
  * <p>提示：表单类接口请用 {@code application/x-www-form-urlencoded}；
@@ -371,6 +375,22 @@ public class PostMappingCollect {
     @PostMapping(value = "/content", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public Map<String, Object> contentForm(@RequestParam Map<String, String> params) {
         return of("contentType", "application/x-www-form-urlencoded", "params", params);
+    }
+
+    /** ㉜ @ResponseStatus(CREATED)：状态码固定为 201，响应体由方法返回值决定（来自 AllInOne#create） */
+    @PostMapping(value = "/created", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, Object> created(@RequestBody Map<String, Object> body) {
+        return body;
+    }
+
+    /** ㉝ @PathVariable + @RequestPart：URL 定位资源 + 上传文件（来自 AllInOne#uploadAvatar） */
+    @PostMapping(value = "/{id}/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Map<String, Object> uploadAvatar(
+            @PathVariable("id") Long id,
+            @RequestPart("file") MultipartFile file) {
+
+        return of("id", id, "filename", String.valueOf(file.getOriginalFilename()));
     }
 
     /** @ModelAttribute 绑定的表单对象 */

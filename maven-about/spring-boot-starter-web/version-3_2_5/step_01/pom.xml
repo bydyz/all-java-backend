@@ -6,6 +6,11 @@
   <artifactId>step_01</artifactId>
   <version>1.0</version>
 
+  <properties>
+    <!-- 源码统一为 UTF-8，避免中文注释/字符串在 GBK 环境下编译成乱码 -->
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>org.springframework.boot</groupId>
