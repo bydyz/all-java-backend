@@ -3,6 +3,7 @@ package org.rc.otherKnowledge.class_usage.class_attribute_usage.use_class_collec
 import java.io.InputStream;
 import java.lang.annotation.*;
 import java.lang.constant.ClassDesc;
+import java.lang.constant.ConstantDesc;
 import java.lang.reflect.*;
 import java.net.URL;
 import java.security.ProtectionDomain;
@@ -28,7 +29,8 @@ import java.util.function.Supplier;
  *   枚举值反射处理、配置枚举转换器、JSON 序列化。
  *
  * 【注意事项】
- *   带常量特定类体的枚举常量，其 getClass() 是匿名子类，isEnum() 为 false，此时应取 getSuperclass()。
+ *   带常量特定类体的枚举常量，其 getClass() 是匿名子类，isEnum() 为 false，此时应取 getSuperclass() 或用
+ *   Enum.getDeclaringClass()；示例使用 JDK 自带枚举，源码级别为 8 时也能编译。
  *
  * 【演示文件】
  *     Api26_isEnum.java —— 直接运行 main 方法即可看到全部演示输出
@@ -39,15 +41,11 @@ public class Api26_isEnum {
     public static void main(String[] args) throws Exception {
         System.out.println("========== Class API 26：isEnum ==========");
         System.out.println("Thread.State.class → " + Thread.State.class.isEnum());
-        enum Color { RED, GREEN }
-        System.out.println("Color.class        → " + Color.class.isEnum());
-        System.out.println("Color.RED 的类     → " + Color.RED.getClass());
-        System.out.println("Color.RED.getClass().isEnum() → " + Color.RED.getClass().isEnum());
-        enum WithBody {
-            A { public String say() { return "A"; } }, B;
-            public String say() { return "B"; }
-        }
-        System.out.println("带类体的常量 A：isEnum=" + WithBody.A.getClass().isEnum()
-                + "，父类=" + WithBody.A.getClass().getSuperclass());
+        System.out.println("DayOfWeek.class    → " + java.time.DayOfWeek.class.isEnum());
+        System.out.println("String.class       → " + String.class.isEnum());
+        System.out.println("Thread.State.NEW 的类 → " + Thread.State.NEW.getClass());
+        System.out.println("常量 getClass().isEnum() → " + Thread.State.NEW.getClass().isEnum());
+        System.out.println("注意：带类体的枚举常量 getClass() 是匿名子类，isEnum() 为 false");
+        System.out.println("      此时应取 getSuperclass() 或调用 Enum.getDeclaringClass()");
     }
 }

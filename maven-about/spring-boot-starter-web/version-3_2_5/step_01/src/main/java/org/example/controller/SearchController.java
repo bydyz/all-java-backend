@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 搜索控制器 - 演示查询参数绑定
+ * SearchController
+ *
+ * 主题：搜索控制器 - 演示查询参数绑定
  *
  * 演示内容：
  * 1. @RequestParam - 查询参数

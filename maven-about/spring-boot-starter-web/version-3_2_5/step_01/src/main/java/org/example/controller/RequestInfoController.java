@@ -6,7 +6,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 请求头和 Cookie 控制器 - 演示请求头和 Cookie 绑定
+ * RequestInfoController
+ *
+ * 主题：请求头和 Cookie 控制器 - 演示请求头和 Cookie 绑定
  *
  * 演示内容：
  * 1. @RequestHeader - 请求头绑定

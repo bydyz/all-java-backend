@@ -3,6 +3,7 @@ package org.rc.otherKnowledge.class_usage.class_attribute_usage.use_class_collec
 import java.io.InputStream;
 import java.lang.annotation.*;
 import java.lang.constant.ClassDesc;
+import java.lang.constant.ConstantDesc;
 import java.lang.reflect.*;
 import java.net.URL;
 import java.security.ProtectionDomain;
@@ -28,7 +29,8 @@ import java.util.function.Supplier;
  *   序列化框架按 record 组件处理、反射工具识别不可变数据载体。
  *
  * 【注意事项】
- *   JDK 16+ 才有；record 的父类固定是 java.lang.Record；组件信息用 getRecordComponents() 获取。
+ *   JDK 16+ 才有；示例使用 JDK 17 自带的 record 类型 jdk.net.UnixDomainPrincipal，因此源码级别为 8 时也能编译；record
+ *   的父类固定是 java.lang.Record。
  *
  * 【演示文件】
  *     Api27_isRecord.java —— 直接运行 main 方法即可看到全部演示输出
@@ -38,10 +40,11 @@ public class Api27_isRecord {
 
     public static void main(String[] args) throws Exception {
         System.out.println("========== Class API 27：isRecord ==========");
-        record Point(int x, int y) {}
-        System.out.println("Point.class   → " + Point.class.isRecord());
+        Class<?> point = jdk.net.UnixDomainPrincipal.class;
+        System.out.println("内置 record 类 → " + point.getName());
+        System.out.println("isRecord()    → " + point.isRecord());
+        System.out.println("父类          → " + point.getSuperclass() + "（固定为 java.lang.Record）");
         System.out.println("String.class  → " + String.class.isRecord());
-        System.out.println("Point 父类    → " + Point.class.getSuperclass());
-        System.out.println("record 组件   → " + Arrays.toString(Point.class.getRecordComponents()));
+        System.out.println("说明：使用 JDK 自带 record，避免在源码级别为 8 的项目中声明 record 语法");
     }
 }

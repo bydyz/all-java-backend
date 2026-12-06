@@ -3,7 +3,7 @@
 本目录中的每个 Java 文件对应 `java.lang.Class`（JDK 17）的一个公开 API，
 类名格式：`Api序号_方法名.java`。每个文件都有详细的中文注释与可直接运行的 `main` 方法。
 
-> 目录名与包名已统一为合法 Java 标识符：`use_class_collect`，package 声明与物理路径一致，可直接在 IDE 中运行。
+> 目录名与包名均为 `use_class_collect`（连字符已改为下划线），与同级 `get_class_collect` 一致。
 > 继承自 `java.lang.Object` 的通用方法（equals/hashCode/getClass/wait/notify 等）不属于 Class 特有 API，不在本集合内；
 > `toString()` 因被 Class 重写，故单独列出。
 
