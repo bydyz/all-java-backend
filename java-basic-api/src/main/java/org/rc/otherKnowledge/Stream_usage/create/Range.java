@@ -1,5 +1,6 @@
 package org.rc.otherKnowledge.Stream_usage.create;
 
+import java.util.Arrays;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
@@ -36,10 +37,11 @@ public class Range {
 
     public static void main(String[] args) {
         // 场景1：range 左闭右开。
-        System.out.println("场景1 range(1, 5) = " + IntStream.range(1, 5).toArray()); // [1, 2, 3, 4]
+        // 基本类型数组不能直接拼接到字符串（会打印 [I@...），需用 Arrays.toString()。
+        System.out.println("场景1 range(1, 5) = " + Arrays.toString(IntStream.range(1, 5).toArray())); // [1, 2, 3, 4]
 
         // 场景2：rangeClosed 两端都包含。
-        System.out.println("场景2 rangeClosed(1, 5) = " + IntStream.rangeClosed(1, 5).toArray()); // [1, 2, 3, 4, 5]
+        System.out.println("场景2 rangeClosed(1, 5) = " + Arrays.toString(IntStream.rangeClosed(1, 5).toArray())); // [1, 2, 3, 4, 5]
 
         // 场景3：非法区间返回空流，而不是抛异常。
         System.out.println("场景3 range(5, 1) 长度 = " + IntStream.range(5, 1).count());                 // 0
@@ -54,7 +56,8 @@ public class Range {
         System.out.println("场景4 偶数下标元素 = " + result); // 0:Alice, 2:Charlie
 
         // 场景5：LongStream 处理超出 int 范围的序号。
-        System.out.println("场景5 LongStream.rangeClosed = " + LongStream.rangeClosed(1_000_000_000L, 1_000_000_003L).toArray());
+        System.out.println("场景5 LongStream.rangeClosed = " + Arrays.toString(
+                LongStream.rangeClosed(1_000_000_000L, 1_000_000_003L).toArray()));
 
         // 场景6：用区间生成浮点序列（DoubleStream 没有 range）。
         double[] decimals = IntStream.range(0, 5).mapToDouble(i -> i / 10.0).toArray();

@@ -24,8 +24,8 @@ import java.util.stream.LongStream;
  * <p>【分类】中间操作 / 无状态 / 非短路。</p>
  *
  * <p>【关键细节 / 陷阱】
- *     1. 与 flatMap 一样，mapper 必须返回流对象，不能返回 null；
- *        没有元素时返回 IntStream.empty() 等。
+ *     1. 与 flatMap 一样，mapper 应返回流对象；JDK 会把返回的 null 当作空流处理，
+ *        但应显式返回 IntStream.empty() / LongStream.empty() 等来表达"无元素"。
  *     2. 与 flatMap 的区别在于返回类型：
  *        flatMap  -> Stream&lt;R&gt;（对象流，有装箱）
  *        flatMapToInt -> IntStream（无装箱，能直接 sum）
@@ -83,11 +83,9 @@ public class FlatMapToPrimitive {
                 .sum();
         System.out.println("场景4 DoubleStream 求和 = " + doubleSum); // 350.0
 
-        // 场景5：错误示范——mapper 返回 null 会抛 NPE。
-        try {
-            orders.stream().flatMapToInt(o -> null).sum();
-        } catch (NullPointerException e) {
-            System.out.println("场景5 返回 null 抛异常: " + e.getClass().getSimpleName());
-        }
+        // 场景5：JDK 把 null 子流当作空流处理，求和为 0（不抛异常）。
+        // 实际编码仍应显式返回 IntStream.empty()，避免隐晦行为。
+        int sumFromNull = orders.stream().flatMapToInt(o -> null).sum();
+        System.out.println("场景5 返回 null 被当作空流，求和 = " + sumFromNull); // 0
     }
 }

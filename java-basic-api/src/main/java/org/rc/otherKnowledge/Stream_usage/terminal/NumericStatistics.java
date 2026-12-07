@@ -43,13 +43,12 @@ public class NumericStatistics {
 
     public static void main(String[] args) {
         // 场景1：IntStream 的 sum/average/min/max。
-        IntStream scores = IntStream.of(85, 92, 78, 96);
-        // 注意：流只能消费一次，所以这里每次都重新创建流。
+        // 注意：流只能消费一次，所以每一项统计都重新创建流；
+        // 若想一次拿到全部统计，请看场景2的 summaryStatistics()。
         System.out.println("场景1 sum = " + IntStream.of(85, 92, 78, 96).sum());     // 351
         System.out.println("场景1 average = " + IntStream.of(85, 92, 78, 96).average().orElse(0.0)); // 87.75
         System.out.println("场景1 min/max = " + IntStream.of(85, 92, 78, 96).min().orElse(0)
                 + " / " + IntStream.of(85, 92, 78, 96).max().orElse(0)); // 78 / 96
-        System.out.println("场景1 原始流未被使用（变量 scores 仅演示类型）= " + (scores != null));
 
         // 场景2：summaryStatistics 一次拿到全部指标。
         IntSummaryStatistics stats = IntStream.of(85, 92, 78, 96).summaryStatistics();

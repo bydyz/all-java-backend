@@ -29,7 +29,9 @@ import java.util.stream.Stream;
  *     4. 与 sorted().findFirst() 相比，min/max 通常更高效（一次遍历 O(n)，
  *        而排序是 O(n log n)），并且有并行优化。
  *     5. 基本类型流有专用的 min()/max()（无参），返回 OptionalInt/OptionalLong/OptionalDouble。
- *     6. 比较器要正确处理 null（用 Comparator.nullsLast 等），否则可能 NPE。
+ *     6. 比较器要显式处理 null：求最大值时用 nullsFirst（把 null 视为最小），
+ *        若用 nullsLast 则 null 被视为"最大"，max() 可能返回 null，
+ *        而 Stream.max 内部用 Optional.of(结果)，会抛 NullPointerException。
  * </p>
  *
  * <p>【典型用途】取最高分学生、最近订单、最大金额、最早/最晚时间。</p>

@@ -46,8 +46,9 @@ public class ToMap {
         System.out.println("场景1 Map = " + idToName); // {1=Alice, 2=Bob}
 
         // 场景2：键冲突——两参数版本抛 IllegalStateException。
+        // 注意要用真正会产生重复 key 的数据："a" 与 "A" 长度都是 1。
         try {
-            Stream.of("a", "bb", "ccc")
+            Stream.of("a", "A", "bb")
                     .collect(Collectors.toMap(String::length, Function.identity()));
         } catch (IllegalStateException e) {
             System.out.println("场景2 重复键抛异常: " + e.getClass().getSimpleName());

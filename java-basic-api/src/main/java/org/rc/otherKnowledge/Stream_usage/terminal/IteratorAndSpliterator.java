@@ -75,10 +75,14 @@ public class IteratorAndSpliterator {
         System.out.println("场景4 是否 SORTED = " + sized.hasCharacteristics(Spliterator.SORTED));   // false
 
         // 场景5：trySplit——把 Spliterator 拆成两份（并行流的底层原理）。
-        Spliterator<Integer> splittable = IntStream.rangeClosed(1, 8).boxed().spliterator();
+        // 用 ArrayList 作为数据源，它的 spliterator 是可拆分的；
+        // 而 IntStream.range(...).boxed() 的 spliterator 可能返回 null（不可拆分），不适合演示。
+        Spliterator<Integer> splittable = new java.util.ArrayList<>(
+                IntStream.rangeClosed(1, 8).boxed().toList()).spliterator();
         Spliterator<Integer> secondHalf = splittable.trySplit();
-        System.out.println("场景5 前半 estimates = " + splittable.estimateSize());
-        System.out.println("场景5 拆出的后半 estimates = " + (secondHalf == null ? "null" : secondHalf.estimateSize()));
+        System.out.println("场景5 拆分后前半 estimateSize = " + splittable.estimateSize()); // 4
+        System.out.println("场景5 拆分出的后半 estimateSize = "
+                + (secondHalf == null ? "null（不可拆分）" : secondHalf.estimateSize())); // 4
 
         // 场景6：无限流的 spliterator 估算大小为 Long.MAX_VALUE。
         Spliterator<Integer> infinite = Stream.iterate(1, n -> n + 1).spliterator();

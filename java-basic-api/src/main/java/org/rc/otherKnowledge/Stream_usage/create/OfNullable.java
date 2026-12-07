@@ -54,13 +54,11 @@ public class OfNullable {
                 .count();
         System.out.println("场景4 非空优惠券数量 = " + couponCount); // 1
 
-        // 场景5：如果不用 ofNullable，flatMap 返回 null 会直接触发 NullPointerException。
-        try {
-            Stream.of(orderWithoutCoupon)
-                    .flatMap(o -> o.couponCode() == null ? null : Stream.of(o.couponCode()))
-                    .count();
-        } catch (NullPointerException e) {
-            System.out.println("场景5 flatMap 返回 null 会抛: " + e.getClass().getSimpleName());
-        }
+        // 场景5：对比——JDK 会把 flatMap 返回的 null 当作空流处理，这里也不会抛 NPE。
+        // 但显式写 Stream.empty()/ofNullable() 语义更清晰，也更安全。
+        long couponCountByNull = Stream.of(orderWithoutCoupon)
+                .flatMap(o -> o.couponCode() == null ? null : Stream.of(o.couponCode()))
+                .count();
+        System.out.println("场景5 返回 null 时的数量 = " + couponCountByNull); // 0
     }
 }

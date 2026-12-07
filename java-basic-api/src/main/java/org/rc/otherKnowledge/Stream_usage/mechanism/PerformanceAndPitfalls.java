@@ -44,7 +44,9 @@ public class PerformanceAndPitfalls {
     record Item(String name, int price) {}
 
     public static void main(String[] args) {
-        // 场景1：装箱开销对比——mapToInt().sum() 优于 map().reduce()。
+        // 场景1：装箱开销对比。原理上 mapToInt().sum() 没有装箱，理论上更优；
+        // 但单次计时受 JIT 预热、CPU 调度影响很大，下面的数字只用于展示写法，
+        // 不能据此下结论——真实性能必须多轮预热后压测。
         List<Item> items = IntStream.rangeClosed(1, 100_000)
                 .mapToObj(i -> new Item("item" + i, i))
                 .toList();
@@ -54,7 +56,8 @@ public class PerformanceAndPitfalls {
         int sumBoxed = items.stream().map(Item::price).reduce(0, Integer::sum);
         long t2 = System.nanoTime();
         System.out.println("场景1 两种求和结果 = " + sumPrimitive + " / " + sumBoxed
-                + "；耗时(ns) 基本类型=" + (t1 - t0) + ", 装箱=" + (t2 - t1) + "（仅示意）");
+                + "；单次耗时(ns) 基本类型=" + (t1 - t0) + ", 装箱=" + (t2 - t1)
+                + "（数字波动大，不代表性能结论）");
 
         // 场景2：先 filter 再 sorted 的数据量更小。
         long count = items.stream()

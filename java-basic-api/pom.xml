@@ -6,6 +6,20 @@
   <artifactId>java-basic-api</artifactId>
   <version>1.0</version>
 
+  <!--
+    关键：声明源码级别为 Java 17。
+    record / sealed / switch 表达式 / 文本块等都是 Java 14~17 的特性。
+    不配置时，IDE 会按默认（通常是 Java 8）解析源码，
+    record 就会被当成未知标识符，报 "Cannot resolve symbol 'record'"；
+    Maven 编译也会因源码级别过低而失败。
+  -->
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+    <maven.compiler.release>17</maven.compiler.release>
+  </properties>
+
   <dependencies>
     <!-- Source: https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api -->
     <dependency>
@@ -21,4 +35,22 @@
       <version>5.13.4</version>
     </dependency>
   </dependencies>
+
+  <!--
+    显式指定编译器插件版本与 Java 17。
+    Maven 自带的 3.1 版本过旧，不识别 maven.compiler.release 属性，
+    会回退到 -source 1.8，导致 record / 模式匹配 / switch 规则等报错。
+  -->
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <release>17</release>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>

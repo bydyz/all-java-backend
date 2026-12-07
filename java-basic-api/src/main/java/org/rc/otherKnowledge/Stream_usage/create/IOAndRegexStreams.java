@@ -73,8 +73,12 @@ public class IOAndRegexStreams {
         System.out.println("场景3 正则切分 = " + parts); // [a, b, c]
 
         // 场景4：复杂正则切分（按一个或多个空白字符切分）。
+        // 注意：输入以空白开头，切分的第一个结果是空串；用 filter 去掉更符合直觉。
         Pattern whitespace = Pattern.compile("\\s+");
-        System.out.println("场景4 空白切分 = " + whitespace.splitAsStream("  Java   Stream  Demo ").toList());
+        System.out.println("场景4 空白切分（含空串） = "
+                + whitespace.splitAsStream("  Java   Stream  Demo ").toList()); // [, Java, Stream, Demo]
+        System.out.println("场景4 过滤空串 = " + whitespace.splitAsStream("  Java   Stream  Demo ")
+                .filter(s -> !s.isEmpty()).toList()); // [Java, Stream, Demo]
 
         // 场景5：忘了关闭流的后果演示（仅说明，不建议这样写）。
         // Stream<String> leaked = Files.lines(path); // 句柄一直占用，直到 GC 或程序结束

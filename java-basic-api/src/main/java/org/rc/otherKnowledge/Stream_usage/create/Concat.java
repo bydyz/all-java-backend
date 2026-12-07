@@ -17,8 +17,9 @@ import java.util.stream.Stream;
  * <p>【关键细节】
  *     1. 如果 a 是无限流，b 永远不会被消费——拼接顺序非常重要。
  *        concat(无限流, 有限流) 在终端操作中第二个流不可达。
- *     2. 如果 a 或 b 是并行流，concat 的结果会被降级为"顺序流"，
- *        因为需要保证拼接顺序；源码中 parallel = false。
+ *     2. 如果 a 或 b 任一是并行流，concat 的结果也是并行流
+ *        （源码：StreamSupport.stream(split, a.isParallel() || b.isParallel())）。
+ *        拼接后的元素顺序仍然保持 a 在前、b 在后。
  *     3. 参数不能为 null，否则立即抛 NullPointerException。
  *     4. 两个流的元素类型必须能推断出公共父类型：
  *        concat(Stream&lt;Integer&gt;, Stream&lt;Double&gt;) 得到 Stream&lt;Number&gt;。
@@ -62,8 +63,10 @@ public class Concat {
         );
         System.out.println("场景5 前4个元素 = " + infiniteSecond.limit(4).toList()); // [1, 2, 100, 101]
 
-        // 场景6：concat 的结果一定是顺序流，即使输入流是并行的。
+        // 场景6：任一输入流是并行流，结果就是并行流；两个都串行时结果才串行。
         boolean parallel = Stream.concat(Stream.of(1, 2).parallel(), Stream.of(3, 4).parallel()).isParallel();
-        System.out.println("场景6 结果是否并行 = " + parallel); // false
+        boolean serial = Stream.concat(Stream.of(1, 2), Stream.of(3, 4)).isParallel();
+        System.out.println("场景6 输入含并行流时结果是否并行 = " + parallel); // true
+        System.out.println("场景6 输入全为串行流时结果是否并行 = " + serial);  // false
     }
 }

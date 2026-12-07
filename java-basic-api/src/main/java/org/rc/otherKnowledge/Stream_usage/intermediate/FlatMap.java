@@ -25,9 +25,9 @@ import java.util.stream.Stream;
  * </p>
  *
  * <p>【关键细节 / 陷阱】
- *     1. mapper 必须返回 Stream，不能返回 null！
- *        flatMap 内部会直接对返回值调用 stream()，返回 null 会抛 NullPointerException。
- *        可能为空时用 Stream.empty() 或 Stream.ofNullable(x)。
+ *     1. mapper 应返回 Stream；返回 null 时 JDK 会把它当作空流处理（不会抛 NPE），
+ *        但这属于容错行为，代码里仍应显式返回 Stream.empty() 或 Stream.ofNullable(x)，
+ *        以表达"没有元素"的意图并保证跨版本/跨实现的稳定性。
  *     2. 子流的顺序被保留：按外层元素顺序依次拼接各子流。
  *     3. flatMap 会消费子流：传入的子流在 flatMap 之后不应再被使用。
  *     4. 不要滥用：只是简单一对一转换时用 map；只有"一对多/摊平嵌套"时才用 flatMap。
@@ -69,21 +69,21 @@ public class FlatMap {
                 .toList();
         System.out.println("场景3 全部商品 = " + allItems); // [apple, banana]
 
-        // 场景4：flatMap 返回 null 会抛 NPE——必须用 Stream.empty() 兜底。
-        try {
-            Stream.of("a", "b").flatMap(s -> null).toList();
-        } catch (NullPointerException e) {
-            System.out.println("场景4 返回 null 抛异常: " + e.getClass().getSimpleName());
-        }
+        // 场景4：JDK 17 中 mapper 返回 null 会被当作空流处理，不会抛异常。
+        // 但仍建议显式写 Stream.empty()，不要依赖这种容错行为。
+        List<String> nullMapped = Stream.<String>of("a", "b")
+                .<String>flatMap(s -> null)
+                .toList();
+        System.out.println("场景4 返回 null 被当作空流 = " + nullMapped); // []
 
         // 场景5：flatMap 后面还能继续接 filter/map，形成完整流水线。
-        List<Integer> evenSquares = nested.stream()
+        List<Integer> lengths = nested.stream()
                 .flatMap(List::stream)
                 .filter(s -> !s.isEmpty())
                 .map(String::toUpperCase)
                 .map(String::length)
                 .toList();
-        System.out.println("场景5 后续流水线 = " + evenSquares); // [1, 1, 1, 1]
+        System.out.println("场景5 后续流水线 = " + lengths); // [1, 1, 1, 1]
 
         // 场景6：对比 map 的嵌套结果，理解"扁平化"的价值。
         List<Stream<String>> nestedStreams = Stream.of("a,b", "c,d")

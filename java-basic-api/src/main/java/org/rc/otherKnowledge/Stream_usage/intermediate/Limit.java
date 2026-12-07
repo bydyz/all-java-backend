@@ -27,6 +27,8 @@ import java.util.stream.Stream;
  *        skip(2).limit(2) 取第 3、4 个；limit(2).skip(1) 只有第 2 个。
  *     6. 在有状态操作（sorted、distinct）之后使用 limit，必须先处理完全部元素，
  *        无法提前结束。
+ *     7. count() 对 SIZED 流有优化：Stream.of(...).limit(2).count() 可直接返回 2，
+ *        完全不遍历元素，因此 peek 不会执行；想观察短路请用 toList()。
  * </p>
  *
  * <p>【典型用途】分页（skip + limit）；取 TopN（sorted + limit）；
@@ -72,7 +74,10 @@ public class Limit {
         System.out.println("场景7 Top3 = " + top3); // [9, 7, 5]
 
         // 场景8：短路效果——limit 只让前 2 个元素经过下游 peek。
+        // 注意：这里必须用 toList() 而不是 count()！
+        // Stream.of(...) 是 SIZED 流，limit(2) 后大小已知，count() 会直接返回 2 而不遍历元素，
+        // 导致 peek 完全不执行（这是 JDK 的优化，不是 bug）。
         Stream.of(1, 2, 3, 4).peek(i -> System.out.println("场景8 流过: " + i))
-                .limit(2).count();
+                .limit(2).toList();
     }
 }

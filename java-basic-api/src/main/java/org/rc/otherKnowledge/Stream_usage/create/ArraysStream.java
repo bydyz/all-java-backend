@@ -49,7 +49,9 @@ public class ArraysStream {
         System.out.println("场景2 求和 = " + intStream.sum()); // 15
 
         // 场景3：区间重载，左闭右开 [1, 4) -> 取出索引 1、2、3 的元素。
-        System.out.println("场景3 区间切片 = " + Arrays.stream(numbers, 1, 4).toArray()); // [2, 3, 4]
+        // 注意：基本类型数组直接拼接字符串会打印 [I@xxxx（对象地址），
+        // 必须用 Arrays.toString() 才能看到元素内容。
+        System.out.println("场景3 区间切片 = " + Arrays.toString(Arrays.stream(numbers, 1, 4).toArray())); // [2, 3, 4]
 
         // 场景4：long / double 数组同理，有各自专用的聚合方法。
         long[] longs = {10L, 20L, 30L};

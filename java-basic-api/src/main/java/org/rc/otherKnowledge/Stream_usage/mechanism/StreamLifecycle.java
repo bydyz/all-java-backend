@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ConcurrentModificationException;
+import java.util.Iterator;
 import java.util.stream.Stream;
 
 /**
@@ -31,7 +32,8 @@ import java.util.stream.Stream;
  *     - NullPointerException：flatMap 返回 null / Stream.of((T[]) null) / 元素为 null 且下游不容忍。
  *     - IllegalArgumentException：limit(-1) / skip(-1)。
  *     - ClassCastException：sorted() 对未实现 Comparable 的元素排序。
- *     - ConcurrentModificationException：创建流之后修改源集合结构再消费。
+ *     - ConcurrentModificationException：在遍历过程中修改源集合（ArrayList 的
+ *       spliterator 是后期绑定的，创建流后、终端操作前修改不一定抛异常）。
  *     - UncheckedIOException：读取文件流时发生 IO 错误（受检异常被包装）。
  * </p>
  */
@@ -62,14 +64,23 @@ public class StreamLifecycle {
             System.out.println("场景3 原流也被消费: " + e.getClass().getSimpleName());
         }
 
-        // 场景4：不能在流消费期间修改数据源。
+        // 场景4：ArrayList 的 spliterator 是"后期绑定"的——创建流之后、终端操作之前修改集合，
+        // 不一定抛 ConcurrentModificationException，新元素还可能被读进来。
         var mutable = new java.util.ArrayList<>(java.util.List.of("a", "b"));
         Stream<String> fromList = mutable.stream();
-        mutable.add("c"); // 修改源集合
+        mutable.add("c");
+        System.out.println("场景4 终端操作前修改源集合 = " + fromList.toList()); // 通常为 [a, b, c]
+
+        // 真正的 fail-fast 发生在"遍历过程中"修改集合。
+        var mutable2 = new java.util.ArrayList<>(java.util.List.of("a", "b"));
+        Iterator<String> iterator = mutable2.iterator();
+        mutable2.add("c");
         try {
-            fromList.toList();
+            while (iterator.hasNext()) {
+                iterator.next();
+            }
         } catch (ConcurrentModificationException e) {
-            System.out.println("场景4 修改源集合抛异常: " + e.getClass().getSimpleName());
+            System.out.println("场景4 遍历中修改源集合抛异常: " + e.getClass().getSimpleName());
         }
 
         // 场景5：持有资源的流必须关闭——try-with-resources 是标准写法。

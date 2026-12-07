@@ -57,9 +57,10 @@ public class Iterate {
                 .toList();
         System.out.println("场景4 斐波那契前8项 = " + fibonacci); // [0, 1, 1, 2, 3, 5, 8, 13]
 
-        // 场景5：字符串迭代——每次拼接一个字符，超过 5 个字符时停止。
+        // 场景5：字符串迭代——每次拼接一个字符。
+        // hasNext 在生成元素之前判断：长度为 5 的 "xxxxx" 不会被生成，因为判断时它还没出现。
         List<String> growing = Stream.iterate("x", s -> s.length() < 5, s -> s + "x").toList();
-        System.out.println("场景5 字符串增长 = " + growing); // [x, xx, xxx, xxxx, xxxxx]
+        System.out.println("场景5 字符串增长 = " + growing); // [x, xx, xxx, xxxx]
 
         // 场景6：错误示范——无限流没有 limit 时，collect 永不结束。这里不执行，仅作说明。
         // Stream.iterate(0, n -> n + 1).toList(); // 千万不要这样写

@@ -31,6 +31,9 @@ import java.util.stream.Stream;
  *        noneMatch 在"全部不满足"时同理。
  *     3. 并行流下短路通过"通知其他分片取消"实现，效率取决于数据分布。
  *     4. 副作用代码不能依赖"每个元素都会被处理"——短路会让部分元素被跳过。
+ *     5. 另外，count() 对 SIZED 流有优化：若中间操作不改变大小（如仅 limit），
+ *        它可能直接返回已知大小而完全不遍历元素，此时 peek 不会执行。
+ *        想观察短路请用 toList() 等会真正遍历的终端操作。
  * </p>
  */
 public class ShortCircuit {
@@ -55,10 +58,11 @@ public class ShortCircuit {
         System.out.println("场景3 结果 = " + first.orElse(0)); // 只 peek 10
 
         // 场景4：limit 短路——后面的元素不进入 peek。
+        // 用 toList() 触发真实遍历；若用 count()，SIZED 优化会让 peek 一次都不执行。
         Stream.of(1, 2, 3, 4, 5)
                 .peek(i -> System.out.println("场景4 peek: " + i))
                 .limit(2)
-                .count(); // 只 peek 1、2
+                .toList(); // 只 peek 1、2
 
         // 场景5：takeWhile 短路——遇到不满足的元素停止。
         Stream.of(1, 2, 5, 4)

@@ -60,9 +60,9 @@ public class ToCollectionAndUnmodifiable {
             System.out.println("场景3 不可修改列表抛异常: " + e.getClass().getSimpleName());
         }
 
-        // 场景4：toUnmodifiableSet 去重且不可修改。
+        // 场景4：toUnmodifiableSet 去重且不可修改；它不保证迭代顺序，输出顺序可能与输入不同。
         var immutableSet = Stream.of(1, 2, 2).collect(Collectors.toUnmodifiableSet());
-        System.out.println("场景4 不可修改 Set = " + immutableSet); // [1, 2]
+        System.out.println("场景4 不可修改 Set = " + immutableSet + "（顺序不保证）"); // 元素为 1、2，顺序不定
 
         // 场景5：toUnmodifiableMap 必须提供 mergeFunction 处理键冲突。
         Map<Integer, Integer> immutableMap = Stream.of("a", "bb", "ccc")
