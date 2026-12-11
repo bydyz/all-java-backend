@@ -34,6 +34,23 @@
       <artifactId>junit-jupiter-engine</artifactId>
       <version>5.13.4</version>
     </dependency>
+
+    <!--
+      JavaFX（OpenJFX 17）：JavaFX 从 JDK 11 起不再内置，需单独引入。
+      javafx-controls 会传递依赖 javafx-base、javafx-graphics、javafx-fxml。
+      显式声明 win classifier 的 native 依赖，保证在 Windows 上能编译并运行。
+    -->
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>17.0.21</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>17.0.21</version>
+      <classifier>win</classifier>
+    </dependency>
   </dependencies>
 
   <!--
